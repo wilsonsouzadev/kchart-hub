@@ -1,0 +1,44 @@
+name: Auditoria & Testes (CI)
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Auditoria Completa (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências e auditor de vulnerabilidades
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pip-audit
+
+      - name: Auditoria de vulnerabilidades em pacotes (CVE Check)
+        run: pip-audit -r requirements.txt
+
+      - name: Validar sintaxe JavaScript do Frontend
+        run: node --check static/app.js && node --check static/sw.js
+
+      - name: Executar suíte de Auditoria (Segurança, Parsers, QR, PWA e API)
+        run: python -m unittest discover -s tests -v
