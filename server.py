@@ -24,7 +24,6 @@ DB_PATH = os.path.join(BASE_DIR, "kcharts.db")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 BIN_DIR = os.path.join(BASE_DIR, "bin")
 TUNNEL_FILE = os.path.join(BASE_DIR, "tunnel_url.txt")
-MAC_ZIP_PATH = os.path.join(BASE_DIR, "K-Chart-Hub-MacMini.zip")
 PORT = int(os.environ.get("KCHART_PORT", "8765"))
 HOST = os.environ.get("KCHART_HOST", "0.0.0.0")
 AUTO_REFRESH_SECONDS = 600  # 10 minutes
@@ -273,7 +272,6 @@ def detect_network_urls(port: int, tunnel_mgr: TunnelManager = None) -> dict:
             pass
 
     primary = public_tunnel or (lan_urls[0] if lan_urls else bonjour_url)
-    mac_setup_url = f"{lan_urls[0]}/mac" if lan_urls else f"http://localhost:{port}/mac"
     return {
         "port": port,
         "hostname": clean_host,
@@ -287,8 +285,6 @@ def detect_network_urls(port: int, tunnel_mgr: TunnelManager = None) -> dict:
         "tunnelStatus": tunnel_status,
         "tunnelError": tunnel_error,
         "primaryMobileUrl": primary,
-        "macSetupUrl": mac_setup_url,
-        "hasMacKit": os.path.exists(MAC_ZIP_PATH),
     }
 
 
@@ -439,10 +435,6 @@ async def handle_index(request: web.Request):
     return web.FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
 
-async def handle_mac_page(request: web.Request):
-    return web.FileResponse(os.path.join(STATIC_DIR, "mac.html"))
-
-
 async def handle_manifest(request: web.Request):
     return web.FileResponse(
         os.path.join(STATIC_DIR, "manifest.json"),
@@ -504,17 +496,6 @@ async def handle_qr(request: web.Request):
         url = net["primaryMobileUrl"]
     svg = generate_qr_svg(url)
     return web.Response(text=svg, content_type="image/svg+xml")
-
-
-async def handle_download_mac_kit(request: web.Request):
-    if not os.path.exists(MAC_ZIP_PATH):
-        return web.json_response({"error": "Pacote Mac mini ainda não gerado."}, status=404)
-    return web.FileResponse(
-        MAC_ZIP_PATH,
-        headers={
-            "Content-Disposition": 'attachment; filename="K-Chart-Hub-MacMini.zip"',
-        },
-    )
 
 
 async def handle_get_charts(request: web.Request):
@@ -584,14 +565,12 @@ def create_app() -> web.Application:
     app.on_cleanup.append(on_cleanup)
 
     app.router.add_get("/", handle_index)
-    app.router.add_get("/mac", handle_mac_page)
     app.router.add_get("/manifest.json", handle_manifest)
     app.router.add_get("/sw.js", handle_sw)
     app.router.add_get("/api/health", handle_health)
     app.router.add_get("/api/network", handle_network)
     app.router.add_post("/api/tunnel/toggle", handle_tunnel_toggle)
     app.router.add_get("/api/qr", handle_qr)
-    app.router.add_get("/download/mac-mini-kit.zip", handle_download_mac_kit)
     app.router.add_get("/api/charts", handle_get_charts)
     app.router.add_post("/api/refresh", handle_post_refresh)
     app.router.add_post("/api/watchlist", handle_watchlist_add)
@@ -607,7 +586,6 @@ if __name__ == "__main__":
     print(f"  K-CHART HUB 24/7 ATIVO:       http://localhost:{PORT}")
     for u in net["lanUrls"]:
         print(f"  Acesso no Celular (Wi-Fi):    {u}")
-        print(f"  Instalar no Mac mini:         {u}/mac")
     print(f"  Acesso Bonjour (Mac/iPhone):  {net['bonjourUrl']}")
     print("==========================================================")
     web.run_app(create_app(), host=HOST, port=PORT, print=None)

@@ -813,25 +813,9 @@ async function openConnectModal() {
         </div>
       </div>
 
-      ${
-        net.os !== "Darwin"
-          ? `<div class="mac-kit-banner">
-              <div style="font-weight:800;font-size:14.5px">🍎 Transferir Sistema Independente 24/7 para o seu Mac mini</div>
-              <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45">
-                Para deixar rodando 100% independente no seu Mac mini (com reinício automático no boot, proteção anti-suspensão e liberação automática no Firewall):<br/>
-                👉 Abra o Safari no Mac mini em <strong style="color:#4ade80">${esc(net.macSetupUrl)}</strong> ou baixe o pacote abaixo:
-              </p>
-              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-                <a href="/download/mac-mini-kit.zip" class="btn-refresh" style="text-decoration:none">⬇️ Baixar Sistema Independente Mac mini (.zip)</a>
-              </div>
-            </div>`
-          : `<div class="mac-kit-banner">
-              <div style="font-weight:800;font-size:14px;color:#4ade80">✅ Rodando nativamente no macOS (${esc(net.hostname)})</div>
-              <p style="font-size:12px;color:#cbd5e1;margin-top:3px">
-                Modo servidor independente ativo: acessível por qualquer celular ou computador da casa em <strong>${esc(net.bonjourUrl)}</strong> e configurado para reiniciar automaticamente junto com o Mac.
-              </p>
-            </div>`
-      }
+      <div style="font-size:11.5px;color:var(--text-muted);padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+        💡 <strong>Para adicionar como App no celular:</strong> no Safari (iPhone), toque em <em>Compartilhar → Adicionar à Tela de Início</em>; no Chrome (Android), toque em <em>⋮ → Instalar aplicativo</em>.
+      </div>
     `;
 
     content.querySelectorAll("[data-selectqr]").forEach((btn) => {

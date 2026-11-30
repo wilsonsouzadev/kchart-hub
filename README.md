@@ -1,6 +1,6 @@
 # 🎵 K-Chart Hub — Central Unificada de Charts Coreanos (24/7)
 
-Sistema web completo e independente (Desktop + Mobile PWA + Servidor 24/7 para **Mac mini**) para acompanhar em tempo real as **10 principais paradas musicais da Coreia do Sul** em um único lugar.
+Sistema web completo (Desktop + Mobile PWA + Supervisor 24/7) para acompanhar em tempo real as **10 principais paradas musicais da Coreia do Sul** em um único lugar.
 
 ---
 
@@ -27,24 +27,14 @@ Sistema web completo e independente (Desktop + Mobile PWA + Servidor 24/7 para *
 - **📱 100% Mobile & PWA Instalável:** Interface responsiva nativa com barra inferior para o polegar, cards mobile dedicados e suporte para adicionar à Tela de Início no iOS e Android.
 - **⭐ Monitor de Fandom (Watchlist) & Histórico SQLite:** Fixe seus grupos/artistas favoritos e acompanhe snapshots automáticos a cada 10 minutos.
 - **🇰🇷 Relógio Oficial de Seul (KST):** Exibe o horário coreano em tempo real e a contagem regressiva para a próxima virada horária dos charts.
-- **🌎 Acesso Local (Wi-Fi / Bonjour) e Externo (4G/5G):** Gerador nativo de QR Code (`.local` e IP da rede) + gerenciador integrado de túnel HTTPS (`cloudflared`) de 1 clique.
+- **🛡️ Supervisor 24/7 (`watchdog.py`) & Acesso Remoto:** Anti-suspensão nativo no macOS (`caffeinate`), auto-recuperação por healthcheck, QR Code local (Wi-Fi / Bonjour `.local`) e túnel HTTPS externo 4G/5G integrado de 1 clique.
 
 ---
 
-## 🍎 Rodando 24/7 no Mac mini (Reinício Automático no Boot)
+## 🚀 Estrutura do Projeto
 
-O projeto já inclui o pacote pronto **[`K-Chart-Hub-MacMini.zip`](./K-Chart-Hub-MacMini.zip)**:
-
-1. Baixe e extraia `K-Chart-Hub-MacMini.zip` no Mac mini.
-2. Dê dois cliques em **`Instalar K-Chart Hub 24h.command`** *(na primeira execução, clique com o botão direito → Abrir e confirme com Touch ID/senha)*.
-3. O instalador configura automaticamente:
-   - Cópia independente em `/Users/Shared/KChartHub`
-   - Serviço de boot nativo do macOS (`/Library/LaunchDaemons/com.kcharthub.daemon.plist`) — liga sozinho mesmo antes do login após quedas de energia ou reinícios
-   - Supervisor `watchdog.py` + proteção anti-suspensão (`pmset` / `caffeinate`)
-   - Liberação automática no Firewall do macOS e abertura do painel com QR Code para o celular (`http://<NomeDoMac>.local:8765`)
-
----
-
-## 💻 Execução no Windows
-
-Dê dois cliques em **`Abrir K-Chart Hub.vbs`** para iniciar o servidor silenciosamente em segundo plano e abrir `http://localhost:8765`.
+- `watchdog.py` — Supervisor 24/7 com healthcheck automático e anti-suspensão (`caffeinate` no macOS)
+- `server.py` — Servidor HTTP/API assíncrono (`0.0.0.0:8765`), persistência SQLite e gerenciador de túnel remoto
+- `scrapers.py` — Coletor assíncrono das 10 paradas coreanas e motor de ranking unificado / All-Kill
+- `qr_svg.py` — Gerador nativo de QR Code em SVG sem dependências externas
+- `static/` — Painel web responsivo + PWA (`manifest.json`, `sw.js`, `icon.svg`)
