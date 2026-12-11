@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b12" />
+  <meta name="theme-color" content="#07080c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="K-Chart Hub" />
@@ -13,123 +13,191 @@
   <title>K-Chart Hub — Central de Charts Coreanos em Tempo Real</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="bg-glow glow-1"></div>
-  <div class="bg-glow glow-2"></div>
+  <!-- Architectural Background Layers -->
+  <div class="zenith-aura" aria-hidden="true"></div>
+  <canvas id="energyGridCanvas" class="energy-grid-canvas" aria-hidden="true"></canvas>
+  <div class="noise-overlay" aria-hidden="true"></div>
 
-  <!-- Topbar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand" id="brandHome" title="Voltar ao início">
-        <div class="brand-icon">
+  <!-- IntersectionObserver sentinel for floating navbar compression -->
+  <div id="navSentinel" class="nav-sentinel" aria-hidden="true"></div>
+
+  <!-- Floating Glass Island Topbar -->
+  <header class="topbar-shell" id="topbarShell">
+    <div class="topbar-island">
+      <button type="button" class="brand" id="brandHome" title="Voltar ao início">
+        <span class="brand-emblem">
           <span class="kr-glyph">음</span>
-          <span class="live-dot"></span>
-        </div>
-        <div class="brand-texts">
-          <div class="brand-title">K-CHART <span>HUB</span></div>
-          <div class="brand-sub">한국 주요 음원차트 • 10 Charts ao Vivo</div>
-        </div>
-      </div>
+        </span>
+        <span class="brand-texts">
+          <span class="brand-title">K-CHART <span class="brand-accent">HUB</span></span>
+          <span class="brand-sub">한국 주요 음원차트 · 10 paradas</span>
+        </span>
+      </button>
 
-      <div class="topbar-actions">
-        <div class="kst-clock-card" title="Os charts coreanos atualizam a cada hora cheia no fuso KST (Seul)">
-          <div class="kst-label">🇰🇷 SEUL (KST)</div>
-          <div class="kst-time" id="kstClock">--:--:--</div>
-          <div class="kst-next" id="kstNextDrop">Próx. virada --m</div>
-        </div>
-
-        <button id="openConnectBtn" class="btn-connect" title="Acessar no Celular e Outros Dispositivos">
-          <span>📱</span>
-          <span class="btn-label-desktop">Acessar no Celular</span>
-        </button>
-
-        <button id="refreshBtn" class="btn-refresh" title="Atualizar todos os charts agora">
-          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-            <path d="M16 21h5v-5"></path>
-          </svg>
-          <span class="btn-label-desktop">Atualizar Agora</span>
-        </button>
-      </div>
-
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"></circle>
+          <path d="M20 20l-3.8-3.8"></path>
         </svg>
         <input
           type="search"
           id="globalSearch"
-          placeholder="Buscar música ou artista (ex: ILLIT, PLAVE, IVE, 머무르)..."
+          placeholder="Buscar faixa, artista ou álbum (ex: ILLIT, aespa, IVE, 머무르)..."
           autocomplete="off"
+          aria-label="Buscar música ou artista nos 10 charts"
         />
-        <button id="clearSearchBtn" class="clear-btn hidden" title="Limpar busca">✕</button>
+        <kbd class="search-kbd" id="searchKbd" title="Pressione / para buscar">/</kbd>
+        <button type="button" id="clearSearchBtn" class="clear-btn hidden" title="Limpar busca" aria-label="Limpar busca">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="kst-clock-card" title="Os charts coreanos atualizam a cada hora cheia no fuso KST (Seul)">
+          <div class="kst-meta-row">
+            <span class="kst-label">SEOUL · KST</span>
+            <span class="kst-next" id="kstNextDrop">--m --s</span>
+          </div>
+          <div class="kst-time" id="kstClock">--:--:--</div>
+          <div class="kst-progress-track" aria-hidden="true">
+            <div class="kst-progress-fill" id="kstProgressFill"></div>
+          </div>
+        </div>
+
+        <button type="button" id="openConnectBtn" class="btn-machined" title="Acessar no Celular e Outros Dispositivos">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+            <path d="M11 18h2"></path>
+          </svg>
+          <span class="btn-label-desktop">Celular</span>
+        </button>
+
+        <button type="button" id="refreshBtn" class="btn-cta-pill" title="Atualizar todos os charts agora (R)">
+          <span class="btn-label-desktop">Atualizar</span>
+          <span class="btn-cta-orb" aria-hidden="true">
+            <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 21h5v-5"></path>
+            </svg>
+          </span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="container">
-    <!-- Status Bar -->
-    <section class="status-strip" id="statusStrip">
+  <!-- Main Workspace -->
+  <main class="container" id="mainWorkspace">
+    <!-- Architectural Telemetry Ticker Strip (Zero Blinking Dots, Zero Pill Spam) -->
+    <section class="status-strip" id="statusStrip" aria-label="Status de sincronização">
       <div class="status-left">
-        <span class="pulse-indicator"></span>
-        <span id="lastUpdatedText">Sincronizando dados ao vivo direto da Coreia do Sul...</span>
+        <span class="status-bar-mark" aria-hidden="true"></span>
+        <span id="lastUpdatedText">Sincronizando dados direto da Coreia do Sul...</span>
       </div>
-      <div class="status-pills" id="platformHealthPills"></div>
+      <div class="status-ledger" id="platformHealthPills"></div>
     </section>
 
-    <!-- Hero Spotlight + #1 Leaders Carousel -->
+    <!-- Editorial Hero: Vinyl Sleeve Spotlight + Seamless 10-Platform Hairline Ledger -->
     <section class="hero-grid" id="heroSection">
-      <div class="spotlight-card" id="spotlightCard">
-        <div class="skeleton-loader">Carregando líder unificado dos charts coreanos...</div>
-      </div>
-
-      <div class="leaders-panel">
-        <div class="panel-header-inline">
-          <h3>👑 #1 Agora em Cada Plataforma</h3>
-          <span class="hint-text">Toque em um card para abrir o Top 100</span>
+      <article class="editorial-frame spotlight-card spotlight-surface" id="spotlightCard">
+        <div class="skeleton-hero">
+          <div class="skel-line sm"></div>
+          <div class="skel-row">
+            <div class="skel-art"></div>
+            <div class="skel-lines">
+              <div class="skel-line lg"></div>
+              <div class="skel-line md"></div>
+              <div class="skel-line sm"></div>
+            </div>
+          </div>
+          <div class="skel-grid"></div>
         </div>
-        <div class="leaders-grid" id="leadersGrid"></div>
-      </div>
+      </article>
+
+      <section class="editorial-frame leaders-panel spotlight-surface" aria-label="Líderes número 1 por plataforma">
+        <div class="panel-header-inline">
+          <div class="panel-title-group">
+            <span class="panel-index">INDEX · 10</span>
+            <h2>Líderes #1 por Plataforma</h2>
+          </div>
+          <span class="hint-text">Clique em uma parada para abrir o Top 100</span>
+        </div>
+        <div class="leaders-matrix" id="leadersGrid"></div>
+      </section>
     </section>
 
-    <!-- Main Mode Switcher (Desktop/Tablet) -->
-    <nav class="mode-tabs" aria-label="Modos de Visualização">
-      <button class="mode-tab active" data-view="unified">
-        🏆 Matriz Unificada (iChart / All-Kill)
-      </button>
-      <button class="mode-tab" data-view="walls">
-        📊 Sala de Controle (Lado a Lado)
-      </button>
-      <button class="mode-tab" data-view="single">
-        🎧 Por Plataforma (<span id="activeSingleLabel">Melon TOP 100</span>)
-      </button>
-      <button class="mode-tab" data-view="watchlist">
-        ⭐ Meus Artistas <span class="badge-count" id="watchlistBadge">0</span>
-      </button>
-      <button class="mode-tab" data-view="history">
-        🕒 Histórico
-      </button>
-    </nav>
+    <!-- Control Dock: Sliding Mode Tabs + Flat Platform Index Bar -->
+    <div class="control-dock">
+      <nav class="mode-tabs" id="modeTabs" aria-label="Modos de Visualização">
+        <div class="tab-slider" id="modeTabSlider" aria-hidden="true"></div>
+        <button type="button" class="mode-tab active" data-view="unified">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
+          </svg>
+          <span>Matriz Unificada</span>
+          <kbd class="tab-key">1</kbd>
+        </button>
+        <button type="button" class="mode-tab" data-view="walls">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="5" height="16" rx="1"></rect>
+            <rect x="9.5" y="4" width="5" height="16" rx="1"></rect>
+            <rect x="16" y="4" width="5" height="16" rx="1"></rect>
+          </svg>
+          <span>Sala de Controle</span>
+          <kbd class="tab-key">2</kbd>
+        </button>
+        <button type="button" class="mode-tab" data-view="single">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"></path>
+            <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+          </svg>
+          <span id="activeSingleLabel">Melon TOP 100</span>
+          <kbd class="tab-key">3</kbd>
+        </button>
+        <button type="button" class="mode-tab" data-view="watchlist">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.33l-5.7 3 1.09-6.34-4.61-4.49 6.37-.93L12 2.8z"></path>
+          </svg>
+          <span>Meus Artistas</span>
+          <span class="badge-count" id="watchlistBadge">0</span>
+        </button>
+        <button type="button" class="mode-tab" data-view="history">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3.2 2"></path>
+          </svg>
+          <span>Histórico</span>
+          <kbd class="tab-key">5</kbd>
+        </button>
+      </nav>
 
-    <!-- Individual Platform Selector Bar (Horizontal Swipe on Mobile) -->
-    <div class="platform-bar" id="platformBar"></div>
+      <!-- Individual Platform Selector Strip -->
+      <div class="platform-bar" id="platformBar" role="tablist" aria-label="Selecionar plataforma"></div>
+    </div>
 
     <!-- Search Filter Banner -->
     <div class="search-banner hidden" id="searchBanner">
-      <div>
-        🔍 Filtro ativo: <strong id="searchQueryDisplay"></strong>
+      <div class="search-banner-left">
+        <span class="search-banner-kicker">FILTRO</span>
+        <strong id="searchQueryDisplay"></strong>
         <span id="searchCountDisplay" class="search-count-tag"></span>
       </div>
       <div class="search-banner-actions">
-        <button id="pinSearchTermBtn" class="btn-secondary-sm">⭐ Monitorar Artista</button>
-        <button id="resetSearchBannerBtn" class="btn-ghost-sm">Limpar</button>
+        <button type="button" id="pinSearchTermBtn" class="btn-solid-sm">Monitorar Artista</button>
+        <button type="button" id="resetSearchBannerBtn" class="btn-ghost-sm">Limpar</button>
       </div>
     </div>
 
@@ -137,42 +205,94 @@
     <section id="viewUnified" class="view-section">
       <div class="section-toolbar">
         <div>
-          <h2>Ranking Unificado Coreano &amp; All-Kill</h2>
+          <h1 class="section-heading">Ranking Unificado &amp; All-Kill</h1>
           <p class="section-desc">
-            Cruzamento em tempo real das 10 paradas coreanas (Melon, Genie, FLO, Bugs, VIBE, Circle, YouTube KR, Spotify KR e Apple Music KR).
+            Cruzamento ponderado em tempo real das 10 paradas coreanas. Clique em uma coluna para ordenar ou em qualquer faixa para abrir o Raio-X.
           </p>
         </div>
-        <div class="filter-chips" id="unifiedFilterChips">
-          <button class="chip active" data-ufilter="all">Todas</button>
-          <button class="chip" data-ufilter="no1">Com #1</button>
-          <button class="chip" data-ufilter="ichart5">Nas 5 do iChart</button>
-          <button class="chip" data-ufilter="top10">Média Top 10</button>
+        <div class="toolbar-controls">
+          <div class="filter-chips" id="unifiedFilterChips" role="group" aria-label="Filtros do ranking unificado">
+            <button type="button" class="chip active" data-ufilter="all">Todas</button>
+            <button type="button" class="chip" data-ufilter="no1">Com #1</button>
+            <button type="button" class="chip" data-ufilter="ichart5">5 do iChart</button>
+            <button type="button" class="chip" data-ufilter="top10">Média Top 10</button>
+          </div>
+          <div class="filter-chips view-density-toggle" id="matrixDisplayMode" role="group" aria-label="Modo de exibição da matriz">
+            <button type="button" class="chip active" data-mmode="ledger" title="Visualização numérica de estúdio">Matriz</button>
+            <button type="button" class="chip" data-mmode="heatmap" title="Mapa de calor de dominância nos charts">Heatmap</button>
+          </div>
         </div>
       </div>
 
-      <!-- Mobile-First Native Cards List (shown automatically on mobile) -->
+      <!-- Mobile-First Native Cards List -->
       <div class="mobile-cards-list" id="unifiedMobileCards"></div>
 
-      <!-- Desktop Full Matrix Table -->
-      <div class="table-card desktop-matrix-wrap">
+      <!-- Desktop Full Matrix Studio Ledger -->
+      <div class="editorial-frame table-card desktop-matrix-wrap">
         <div class="table-scroll">
-          <table class="matrix-table">
+          <table class="matrix-table" id="unifiedMatrixTable" data-mode="ledger">
+            <colgroup id="matrixColgroup">
+              <col class="cg-rk" />
+              <col class="cg-song" />
+              <col class="cg-score" />
+              <col class="cg-plat" data-col-idx="3" />
+              <col class="cg-plat" data-col-idx="4" />
+              <col class="cg-plat" data-col-idx="5" />
+              <col class="cg-plat" data-col-idx="6" />
+              <col class="cg-plat cg-group-end" data-col-idx="7" />
+              <col class="cg-plat" data-col-idx="8" />
+              <col class="cg-plat" data-col-idx="9" />
+              <col class="cg-plat" data-col-idx="10" />
+              <col class="cg-plat" data-col-idx="11" />
+              <col class="cg-plat" data-col-idx="12" />
+              <col class="cg-act" />
+            </colgroup>
             <thead>
-              <tr>
+              <tr class="th-group-row">
+                <th colspan="3" class="th-group-blank">
+                  <span class="matrix-sort-status" id="matrixSortStatus">ORDEM · K-SCORE UNIFICADO</span>
+                </th>
+                <th colspan="5" class="th-group-label th-group-ichart">BIG 5 · iCHART COREIA</th>
+                <th colspan="5" class="th-group-label th-group-global">GLOBAL &amp; OFICIAL</th>
+                <th class="th-group-blank"></th>
+              </tr>
+              <tr class="th-cols-row">
                 <th class="col-rk">#</th>
-                <th class="col-song">Música / Artista</th>
-                <th class="col-score" title="Pontuação consolidada de 0 a 1000">K-Score</th>
-                <th class="col-plat th-melon" data-jump="melon_top100">MELON</th>
-                <th class="col-plat th-genie" data-jump="genie">GENIE</th>
-                <th class="col-plat th-flo" data-jump="flo">FLO</th>
-                <th class="col-plat th-bugs" data-jump="bugs">BUGS</th>
-                <th class="col-plat th-vibe" data-jump="vibe">VIBE</th>
-                <th class="col-plat th-yt" data-jump="youtube_kr">YT KR</th>
-                <th class="col-plat th-circle" data-jump="circle">CIRCLE</th>
-                <th class="col-plat th-hot" data-jump="melon_hot100">HOT100</th>
-                <th class="col-plat th-sp" data-jump="spotify_kr">SPOTIFY</th>
-                <th class="col-plat th-ap" data-jump="apple_kr">APPLE</th>
-                <th class="col-act">Ouvir</th>
+                <th class="col-song">Faixa / Artista</th>
+                <th class="col-score is-sortable is-sorted" data-sort="score" title="Ordenar pelo K-Score unificado">
+                  <span class="th-sort-inner">K-SCORE<span class="sort-caret" aria-hidden="true">↓</span></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="3" data-sort="melon_top100" data-jump="melon_top100" style="--c:#00CD3C">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>MELON</span><button type="button" class="th-open-chart" data-openplat="melon_top100" title="Abrir Top 100 Melon">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="4" data-sort="genie" data-jump="genie" style="--c:#0096FF">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>GENIE</span><button type="button" class="th-open-chart" data-openplat="genie" title="Abrir Top 100 Genie">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="5" data-sort="flo" data-jump="flo" style="--c:#5B5BFF">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>FLO</span><button type="button" class="th-open-chart" data-openplat="flo" title="Abrir Top 100 FLO">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="6" data-sort="bugs" data-jump="bugs" style="--c:#FF512F">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>BUGS</span><button type="button" class="th-open-chart" data-openplat="bugs" title="Abrir Top 100 Bugs">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable col-group-end" data-col-idx="7" data-sort="vibe" data-jump="vibe" style="--c:#FF0066">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>VIBE</span><button type="button" class="th-open-chart" data-openplat="vibe" title="Abrir Top 100 VIBE">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="8" data-sort="youtube_kr" data-jump="youtube_kr" style="--c:#FF204E">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>YT KR</span><button type="button" class="th-open-chart" data-openplat="youtube_kr" title="Abrir Top 100 YouTube KR">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="9" data-sort="circle" data-jump="circle" style="--c:#EC4899">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>CIRCLE</span><button type="button" class="th-open-chart" data-openplat="circle" title="Abrir Top 100 Circle">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="10" data-sort="melon_hot100" data-jump="melon_hot100" style="--c:#22C55E">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>HOT100</span><button type="button" class="th-open-chart" data-openplat="melon_hot100" title="Abrir Top 100 Melon HOT 100">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="11" data-sort="spotify_kr" data-jump="spotify_kr" style="--c:#1DB954">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>SPOTIFY</span><button type="button" class="th-open-chart" data-openplat="spotify_kr" title="Abrir Top 100 Spotify KR">↗</button></span>
+                </th>
+                <th class="col-plat is-sortable" data-col-idx="12" data-sort="apple_kr" data-jump="apple_kr" style="--c:#FA2D48">
+                  <span class="th-plat-wrap"><span class="th-bar"></span><span>APPLE</span><button type="button" class="th-open-chart" data-openplat="apple_kr" title="Abrir Top 100 Apple Music KR">↗</button></span>
+                </th>
+                <th class="col-act">Ações</th>
               </tr>
             </thead>
             <tbody id="unifiedTableBody"></tbody>
@@ -185,14 +305,14 @@
     <section id="viewWalls" class="view-section hidden">
       <div class="section-toolbar">
         <div>
-          <h2>Sala de Controle — Comparação Direta</h2>
+          <h2 class="section-heading">Sala de Controle — Comparação Lado a Lado</h2>
           <p class="section-desc">
-            No celular, deslize para os lados para navegar entre cada plataforma.
+            Comparação simultânea dos rankings principais. Clique em qualquer faixa para ouvir ou abra a lista completa da plataforma.
           </p>
         </div>
-        <div class="filter-chips" id="wallsGroupChips">
-          <button class="chip active" data-wgroup="ichart">🇰🇷 Big 5 (iChart)</button>
-          <button class="chip" data-wgroup="all10">🌎 Todos os 10</button>
+        <div class="filter-chips" id="wallsGroupChips" role="group" aria-label="Agrupamento da sala de controle">
+          <button type="button" class="chip active" data-wgroup="ichart">Big 5 (iChart)</button>
+          <button type="button" class="chip" data-wgroup="all10">Todos os 10</button>
         </div>
       </div>
       <div class="walls-grid" id="wallsGrid"></div>
@@ -200,13 +320,13 @@
 
     <!-- VIEW 3: SINGLE PLATFORM FULL TOP 100 -->
     <section id="viewSingle" class="view-section hidden">
-      <div class="single-chart-header" id="singleChartHeader"></div>
+      <div class="editorial-frame single-chart-header spotlight-surface" id="singleChartHeader"></div>
 
       <!-- Mobile Single Chart List -->
       <div class="mobile-cards-list" id="singleMobileList"></div>
 
       <!-- Desktop Single Chart Table -->
-      <div class="table-card desktop-single-wrap">
+      <div class="editorial-frame table-card desktop-single-wrap">
         <div class="table-scroll">
           <table class="single-table">
             <thead>
@@ -229,21 +349,29 @@
     <section id="viewWatchlist" class="view-section hidden">
       <div class="section-toolbar">
         <div>
-          <h2>⭐ Monitor de Fandom — Meus Artistas</h2>
+          <h2 class="section-heading">Monitor de Artistas</h2>
           <p class="section-desc">
-            Acompanhe automaticamente todas as músicas dos seus artistas favoritos nos 10 charts coreanos.
+            Rastreie automaticamente todas as faixas dos seus grupos e solistas favoritos nas 10 paradas coreanas.
           </p>
         </div>
       </div>
 
-      <div class="watchlist-controls">
+      <div class="editorial-frame watchlist-controls spotlight-surface">
         <form id="watchlistForm" class="watchlist-form">
           <input
             type="text"
             id="watchlistInput"
-            placeholder="Nome do grupo ou solista (ex: ILLIT, PLAVE, IVE, ATEEZ)..."
+            placeholder="Nome do grupo ou solista (ex: ILLIT, aespa, PLAVE, IVE, ATEEZ)..."
+            autocomplete="off"
           />
-          <button type="submit" class="btn-primary">+ Adicionar</button>
+          <button type="submit" class="btn-cta-pill btn-cta-compact">
+            <span>Adicionar</span>
+            <span class="btn-cta-orb" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </span>
+          </button>
         </form>
         <div class="quick-suggestions" id="quickArtistSuggestions"></div>
         <div class="pinned-tags" id="pinnedArtistTags"></div>
@@ -256,60 +384,113 @@
     <section id="viewHistory" class="view-section hidden">
       <div class="section-toolbar">
         <div>
-          <h2>🕒 Histórico Local de Atualizações</h2>
+          <h2 class="section-heading">Histórico de Snapshots</h2>
           <p class="section-desc">
-            Snapshots salvos automaticamente no banco SQLite local.
+            Registro automático das últimas coletas salvas no banco SQLite local com horário local e de Seul (KST).
           </p>
         </div>
       </div>
-      <div class="history-list" id="historyList"></div>
+      <div class="editorial-frame history-ledger" id="historyList"></div>
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation Bar -->
+  <!-- Consolidated Architectural Footer -->
+  <footer class="site-footer">
+    <div class="footer-watermark" aria-hidden="true">K-CHART HUB</div>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-brand">K-CHART HUB</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Telemetria independente das 10 maiores paradas musicais da Coreia do Sul.</span>
+      </div>
+      <div class="footer-shortcuts" aria-label="Atalhos de teclado">
+        <span><kbd>/</kbd> Buscar</span>
+        <span><kbd>R</kbd> Atualizar</span>
+        <span><kbd>1</kbd>–<kbd>5</kbd> Modos</span>
+        <span><kbd>Esc</kbd> Fechar</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Floating Glass Dock -->
   <nav class="mobile-bottom-nav" aria-label="Navegação Mobile">
-    <button class="mnav-btn active" data-mview="unified">
-      <span class="mnav-ico">🏆</span>
+    <button type="button" class="mnav-btn active" data-mview="unified">
+      <svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+        <path d="M4 22h16"></path>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path>
+        <path d="M12 15v7"></path>
+      </svg>
       <span class="mnav-lbl">Geral</span>
     </button>
-    <button class="mnav-btn" data-mview="single">
-      <span class="mnav-ico">🎧</span>
+    <button type="button" class="mnav-btn" data-mview="single">
+      <svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"></path>
+        <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+      </svg>
       <span class="mnav-lbl">Charts</span>
     </button>
-    <button class="mnav-btn" data-mview="walls">
-      <span class="mnav-ico">📊</span>
+    <button type="button" class="mnav-btn" data-mview="walls">
+      <svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="5" height="16" rx="1"></rect>
+        <rect x="9.5" y="4" width="5" height="16" rx="1"></rect>
+        <rect x="16" y="4" width="5" height="16" rx="1"></rect>
+      </svg>
       <span class="mnav-lbl">Painéis</span>
     </button>
-    <button class="mnav-btn" data-mview="watchlist">
-      <span class="mnav-ico">⭐</span>
+    <button type="button" class="mnav-btn" data-mview="watchlist">
+      <svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.8l2.85 5.77 6.37.93-4.61 4.49 1.09 6.34L12 17.33l-5.7 3 1.09-6.34-4.61-4.49 6.37-.93L12 2.8z"></path>
+      </svg>
       <span class="mnav-lbl">Favoritos</span>
     </button>
-    <button class="mnav-btn" id="mobileConnectNavBtn">
-      <span class="mnav-ico">📱</span>
+    <button type="button" class="mnav-btn" id="mobileConnectNavBtn">
+      <svg class="mnav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+        <path d="M11 18h2"></path>
+      </svg>
       <span class="mnav-lbl">Conectar</span>
     </button>
   </nav>
 
-  <!-- Song X-Ray Modal (Bottom Sheet on Mobile) -->
-  <div id="songModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="sheet-grabber"></div>
-      <button class="modal-close" id="closeModalBtn">✕</button>
-      <div id="songModalContent"></div>
-    </div>
-  </div>
-
-  <!-- Mobile QR + Mac Mini Hub Modal -->
-  <div id="connectModal" class="modal-backdrop hidden">
-    <div class="modal-card connect-modal-card">
-      <div class="sheet-grabber"></div>
-      <button class="modal-close" id="closeConnectModalBtn">✕</button>
-      <div id="connectModalContent">
-        <div style="padding:20px;text-align:center;color:var(--text-muted)">Carregando informações de rede...</div>
+  <!-- Song X-Ray Modal -->
+  <div id="songModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="editorial-frame modal-shell">
+      <div class="modal-card">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar janela">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+        <div id="songModalContent"></div>
       </div>
     </div>
   </div>
 
+  <!-- Mobile QR + Remote Access Modal -->
+  <div id="connectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="editorial-frame modal-shell connect-shell">
+      <div class="modal-card connect-modal-card">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+        <button type="button" class="modal-close" id="closeConnectModalBtn" aria-label="Fechar janela">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+        <div id="connectModalContent">
+          <div class="empty-state">Carregando informações de rede...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Feedback Region -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/grid-bg.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

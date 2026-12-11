@@ -21,6 +21,7 @@ class CodeAndSecurityAuditTests(unittest.TestCase):
     STATIC_FILES = [
         "static/index.html",
         "static/styles.css",
+        "static/grid-bg.js",
         "static/app.js",
         "static/manifest.json",
         "static/sw.js",

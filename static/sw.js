@@ -1,5 +1,12 @@
-const CACHE_NAME = "kchart-hub-shell-v2";
-const SHELL_ASSETS = ["/", "/static/styles.css", "/static/app.js", "/static/icon.svg", "/static/manifest.json"];
+const CACHE_NAME = "kchart-hub-shell-v4";
+const SHELL_ASSETS = [
+  "/",
+  "/static/styles.css",
+  "/static/grid-bg.js",
+  "/static/app.js",
+  "/static/icon.svg",
+  "/static/manifest.json",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
