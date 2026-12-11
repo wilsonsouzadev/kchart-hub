@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="K-Chart Hub" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <title>K-Chart Hub — Charts Coreanos &amp; Kworb K-Pop em Tempo Real</title>
+  <meta name="description" content="Acompanhe em tempo real os principais charts da Coreia do Sul (Big 4: Melon, Genie, FLO, Bugs + VIBE, Circle, YouTube KR, Spotify KR e Apple Music KR), All-Kill, Kworb Global e perfis completos de grupos de K-Pop." />
+
+  <!-- Open Graph / WhatsApp / Telegram / Discord Link Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="K-Chart Hub" />
+  <meta property="og:url" content="https://kcharthub.pages.dev/" />
+  <meta property="og:title" content="K-Chart Hub — Charts Coreanos &amp; Kworb K-Pop ao Vivo" />
+  <meta property="og:description" content="Big 4 da Coreia em tempo real (Melon, Genie, FLO, Bugs), detector de All-Kill, dados globais do Kworb e perfis completos dos grupos de K-Pop." />
+  <meta property="og:image" content="https://kcharthub.pages.dev/static/og-card.jpg" />
+  <meta property="og:image:secure_url" content="https://kcharthub.pages.dev/static/og-card.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="K-Chart Hub — Central de Charts Coreanos e Kworb K-Pop" />
+
+  <!-- Twitter / X Large Image Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="K-Chart Hub — Charts Coreanos &amp; Kworb K-Pop ao Vivo" />
+  <meta name="twitter:description" content="Big 4 da Coreia em tempo real, detector de All-Kill, dados do Kworb e perfis completos dos grupos de K-Pop." />
+  <meta name="twitter:image" content="https://kcharthub.pages.dev/static/og-card.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <!-- Unified Sticky Header + App Navigation Dock -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="Voltar ao início">
+        <div class="brand-icon">
+          <span class="kr-glyph">음</span>
+          <span class="live-dot"></span>
+        </div>
+        <div class="brand-texts">
+          <div class="brand-title">K-CHART <span>HUB</span></div>
+          <div class="brand-sub">Korea Realtime &amp; Global K-Pop</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="globalSearch"
+          placeholder="Buscar música, grupo ou álbum..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-btn hidden" title="Limpar busca">✕</button>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="kst-clock-card" title="Os charts coreanos atualizam a cada hora cheia no fuso KST (Seul)">
+          <div class="kst-row">
+            <span class="kst-flag-dot"></span>
+            <span class="kst-label">KST</span>
+            <span class="kst-time" id="kstClock">--:--:--</span>
+          </div>
+          <div class="kst-next" id="kstNextDrop">Próx. virada --m</div>
+        </div>
+
+        <button id="refreshBtn" class="btn-refresh" title="Atualizar dados agora">
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 21h5v-5"></path>
+          </svg>
+          <span class="btn-label-desktop">Atualizar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop / Tablet Segmented Navigation Bar (Fixed at Top, Never Jumps) -->
+    <div class="nav-dock-bar">
+      <nav class="mode-tabs" aria-label="Navegação Principal">
+        <button class="mode-tab active" data-view="unified">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Geral &amp; All-Kill</span>
+        </button>
+        <button class="mode-tab" data-view="walls">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="18" rx="1.5"/></svg>
+          <span>Lado a Lado</span>
+        </button>
+        <button class="mode-tab" data-view="single">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span id="activeSingleLabel">Top 100 Charts</span>
+        </button>
+        <button class="mode-tab" data-view="kworb">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Kworb Global</span>
+          <span class="badge-count" id="kworbGroupsBadge">0</span>
+        </button>
+        <button class="mode-tab" data-view="profile">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Grupos</span>
+        </button>
+        <button class="mode-tab" data-view="extras">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Álbuns &amp; TV</span>
+        </button>
+        <button class="mode-tab" data-view="watchlist">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Favoritos</span>
+          <span class="badge-count" id="watchlistBadge">0</span>
+        </button>
+        <button class="mode-tab" data-view="history">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Histórico</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container">
+    <!-- Active Search Filter Banner -->
+    <div class="search-banner hidden" id="searchBanner">
+      <div class="search-banner-text">
+        <span>Filtrando por</span>
+        <strong id="searchQueryDisplay"></strong>
+        <span id="searchCountDisplay" class="search-count-tag"></span>
+      </div>
+      <div class="search-banner-actions">
+        <button id="pinSearchTermBtn" class="btn-secondary-sm">+ Monitorar Artista</button>
+        <button id="resetSearchBannerBtn" class="btn-ghost-sm">Limpar filtro</button>
+      </div>
+    </div>
+
+    <!-- Minimal Live Sync Strip (Only on Home/Unified) -->
+    <section class="status-strip" id="statusStrip">
+      <div class="status-left">
+        <span class="pulse-indicator"></span>
+        <span id="lastUpdatedText">Sincronizando dados em tempo real da Coreia do Sul...</span>
+      </div>
+      <div class="status-right-legend">
+        <span class="big4-legend-pill"><strong>BIG 4</strong> Melon · Genie · FLO · Bugs</span>
+      </div>
+      <div class="status-pills hidden" id="platformHealthPills" aria-hidden="true"></div>
+    </section>
+
+    <!-- Hero Spotlight + Big 4 Leaders (Only on Home/Unified) -->
+    <section class="hero-grid" id="heroSection">
+      <div class="spotlight-card" id="spotlightCard">
+        <div class="skeleton-loader">Carregando líder unificado dos charts coreanos...</div>
+      </div>
+
+      <div class="leaders-panel">
+        <div class="panel-header-inline">
+          <div>
+            <h3>Líderes #1 por Plataforma</h3>
+            <span class="hint-text">Destaque para o Big 4 em tempo real — toque para abrir o Top 100</span>
+          </div>
+        </div>
+        <div class="leaders-grid" id="leadersGrid"></div>
+      </div>
+    </section>
+
+    <!-- Individual Platform Selector Bar (Shown ONLY inside "Top 100 por Plataforma") -->
+    <div class="platform-bar hidden" id="platformBar"></div>
+
+    <!-- VIEW 1: UNIFIED MATRIX -->
+    <section id="viewUnified" class="view-section">
+      <div class="surface-header-card">
+        <div class="section-toolbar">
+          <div>
+            <h2>Matriz Unificada Coreana &amp; All-Kill</h2>
+            <p class="section-desc">
+              Pontuação ponderada com foco no <strong>Big 4</strong> (Melon, Genie, FLO e Bugs) + 6 paradas complementares.
+            </p>
+          </div>
+          <div class="filter-chips" id="unifiedFilterChips">
+            <button class="chip active" data-ufilter="all">Todas</button>
+            <button class="chip" data-ufilter="no1">Com #1</button>
+            <button class="chip" data-ufilter="ichart4">No Big 4</button>
+            <button class="chip" data-ufilter="top10">Média Top 10</button>
+          </div>
+        </div>
+
+        <!-- Mobile-First Native Cards List -->
+        <div class="mobile-cards-list" id="unifiedMobileCards"></div>
+
+        <!-- Desktop Full Matrix Table -->
+        <div class="desktop-matrix-wrap">
+          <div class="table-scroll">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th class="col-rk">#</th>
+                  <th class="col-song">Música / Artista</th>
+                  <th class="col-score" title="Pontuação consolidada">Score</th>
+                  <th class="col-plat is-big4 th-melon" data-jump="melon_top100">MELON</th>
+                  <th class="col-plat is-big4 th-genie" data-jump="genie">GENIE</th>
+                  <th class="col-plat is-big4 th-flo" data-jump="flo">FLO</th>
+                  <th class="col-plat is-big4 th-bugs" data-jump="bugs">BUGS</th>
+                  <th class="col-plat th-vibe" data-jump="vibe">VIBE</th>
+                  <th class="col-plat th-yt" data-jump="youtube_kr">YT KR</th>
+                  <th class="col-plat th-circle" data-jump="circle">CIRCLE</th>
+                  <th class="col-plat th-hot" data-jump="melon_hot100">HOT100</th>
+                  <th class="col-plat th-sp" data-jump="spotify_kr">SPOTIFY</th>
+                  <th class="col-plat th-ap" data-jump="apple_kr">APPLE</th>
+                  <th class="col-act">MV</th>
+                </tr>
+              </thead>
+              <tbody id="unifiedTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MULTI-COLUMN CONTROL ROOM -->
+    <section id="viewWalls" class="view-section hidden">
+      <div class="section-toolbar">
+        <div>
+          <h2>Comparação Lado a Lado</h2>
+          <p class="section-desc">
+            Compare instantaneamente o topo do Big 4 ou todas as 10 paradas coreanas.
+          </p>
+        </div>
+        <div class="filter-chips" id="wallsGroupChips">
+          <button class="chip active" data-wgroup="ichart">Big 4 (Melon · Genie · FLO · Bugs)</button>
+          <button class="chip" data-wgroup="all10">Todas as 10 Paradas</button>
+        </div>
+      </div>
+      <div class="walls-grid" id="wallsGrid"></div>
+    </section>
+
+    <!-- VIEW 3: SINGLE PLATFORM TOP 100 / TOP 200 OR CHARTS HUB -->
+    <section id="viewSingle" class="view-section hidden">
+      <div id="singleChartsDirectory" class="hidden"></div>
+
+      <div id="singleChartDetailWrap">
+        <div class="single-chart-header" id="singleChartHeader"></div>
+
+        <!-- Mobile Single Chart List -->
+        <div class="mobile-cards-list" id="singleMobileList"></div>
+
+        <!-- Desktop Single Chart Table -->
+        <div class="table-card desktop-single-wrap">
+          <div class="table-scroll">
+            <table class="single-table">
+              <thead>
+                <tr>
+                  <th class="col-rk">#</th>
+                  <th class="col-chg">Var.</th>
+                  <th class="col-song">Música / Artista</th>
+                  <th class="col-album">Álbum</th>
+                  <th class="col-extra">Audiência / Métrica</th>
+                  <th class="col-act">Ouvir</th>
+                </tr>
+              </thead>
+              <tbody id="singleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: KWORB K-POP GROUPS HUB -->
+    <section id="viewKworb" class="view-section hidden">
+      <div class="section-toolbar">
+        <div>
+          <h2>Kworb Global — Grupos de K-Pop</h2>
+          <p class="section-desc">
+            Streams globais no Spotify, YouTube MVs, iTunes, Apple Music e previsão de marcos (estritamente grupos de K-Pop).
+          </p>
+        </div>
+        <div class="filter-chips" id="kworbCategoryChips">
+          <button class="chip active" data-kwcat="all">Todos</button>
+          <button class="chip" data-kwcat="girl">Girl Groups</button>
+          <button class="chip" data-kwcat="boy">Boy Groups</button>
+          <button class="chip" data-kwcat="other">Bandas / Co-ed / Virtuais</button>
+        </div>
+      </div>
+
+      <!-- Highlights KPI Cards -->
+      <div class="kworb-kpi-grid" id="kworbHighlightsGrid"></div>
+
+      <!-- Clean Segmented Sub-navigation -->
+      <div class="subnav-rail">
+        <div class="kworb-subtabs" id="kworbSubtabs">
+          <button class="plat-pill active" data-kwtab="overview">Visão Geral</button>
+          <button class="plat-pill" data-kwtab="spotify_listeners">Ouvintes Spotify</button>
+          <button class="plat-pill" data-kwtab="spotify_streams">Streams Spotify</button>
+          <button class="plat-pill" data-kwtab="spotify_global">Spotify Global 200</button>
+          <button class="plat-pill" data-kwtab="youtube_mvs">YouTube MVs</button>
+          <button class="plat-pill" data-kwtab="youtube_artists">Canais &amp; Trending</button>
+          <button class="plat-pill" data-kwtab="global_digital">Global Digital &amp; Apple</button>
+          <button class="plat-pill" data-kwtab="milestones">Marcos 100M / 1B</button>
+        </div>
+      </div>
+
+      <!-- Optional secondary sort bar -->
+      <div class="kworb-sort-bar hidden" id="kworbSortBar"></div>
+
+      <!-- Mobile Native Cards -->
+      <div class="mobile-cards-list" id="kworbMobileList"></div>
+
+      <!-- Desktop Table / Multi-section Container -->
+      <div id="kworbDesktopContainer" class="desktop-single-wrap"></div>
+    </section>
+
+    <!-- VIEW 5: GROUP PROFILE -->
+    <section id="viewProfile" class="view-section hidden">
+      <div id="profileContainer"></div>
+    </section>
+
+    <!-- VIEW 6: PHYSICAL ALBUMS, MUSIC SHOWS & COMEBACKS -->
+    <section id="viewExtras" class="view-section hidden">
+      <div class="section-toolbar">
+        <div>
+          <h2>Álbuns Físicos, Music Shows &amp; Comebacks</h2>
+          <p class="section-desc">
+            Vendas físicas semanais do <strong>Circle Chart</strong>, campeões dos 6 programas de TV da Coreia e agenda em KST.
+          </p>
+        </div>
+        <div class="filter-chips" id="extrasScopeChips">
+          <button class="chip active" data-exscope="kpop">Só Grupos de K-Pop</button>
+          <button class="chip" data-exscope="all">Todos os Artistas</button>
+        </div>
+      </div>
+
+      <div class="subnav-rail">
+        <div class="kworb-subtabs" id="extrasSubtabs">
+          <button class="plat-pill active" data-extab="albums">Vendas Físicas (Circle)</button>
+          <button class="plat-pill" data-extab="shows">Music Shows (TV Coreana)</button>
+          <button class="plat-pill" data-extab="comebacks">Agenda de Comebacks (KST)</button>
+        </div>
+      </div>
+
+      <div id="extrasContainer"></div>
+    </section>
+
+    <!-- VIEW 7: WATCHLIST / FANDOM TRACKER -->
+    <section id="viewWatchlist" class="view-section hidden">
+      <div class="section-toolbar">
+        <div>
+          <h2>Meus Artistas Favoritos</h2>
+          <p class="section-desc">
+            Monitore automaticamente qualquer grupo ou artista no Big 4 e demais charts coreanos.
+          </p>
+        </div>
+      </div>
+
+      <div class="watchlist-controls">
+        <form id="watchlistForm" class="watchlist-form">
+          <input
+            type="text"
+            id="watchlistInput"
+            placeholder="Digite o nome do grupo ou artista (ex: ILLIT, AESPA, BTS, ENHYPEN)..."
+          />
+          <button type="submit" class="btn-primary">+ Seguir</button>
+        </form>
+        <div class="quick-suggestions" id="quickArtistSuggestions"></div>
+        <div class="pinned-tags" id="pinnedArtistTags"></div>
+      </div>
+
+      <div id="watchlistResults" class="watchlist-results"></div>
+    </section>
+
+    <!-- VIEW 8: SNAPSHOT HISTORY -->
+    <section id="viewHistory" class="view-section hidden">
+      <div class="section-toolbar">
+        <div>
+          <h2>Histórico de Snapshots</h2>
+          <p class="section-desc">
+            Registros recentes das coletas automáticas dos charts coreanos.
+          </p>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <div class="footer-logo-row">
+            <div class="brand-icon" style="width:30px;height:30px;font-size:14px;border-radius:8px">
+              <span class="kr-glyph">음</span>
+            </div>
+            <div class="brand-title" style="font-size:16px">K-CHART <span>HUB</span></div>
+          </div>
+          <p class="footer-desc">
+            Plataforma unificada para monitoramento em tempo real das paradas musicais da Coreia do Sul, estatísticas globais do Kworb e perfis completos de grupos de K-Pop.
+          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Seções</h4>
+          <ul>
+            <li><button type="button" class="footer-nav-link" data-fview="unified">Matriz Unificada &amp; All-Kill</button></li>
+            <li><button type="button" class="footer-nav-link" data-fview="single">Top 100 Charts</button></li>
+            <li><button type="button" class="footer-nav-link" data-fview="kworb">Kworb Global (Grupos K-Pop)</button></li>
+            <li><button type="button" class="footer-nav-link" data-fview="profile">Perfis &amp; Integrantes</button></li>
+            <li><button type="button" class="footer-nav-link" data-fview="extras">Álbuns, Music Shows &amp; Comebacks</button></li>
+            <li><button type="button" class="footer-nav-link" data-fview="watchlist">Meus Artistas</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Fontes Oficiais</h4>
+          <p class="footer-sources">
+            Big 4 (Melon · Genie · FLO · Bugs) · Naver VIBE · Circle Digital &amp; Album Chart · Music Shows (Inkigayo · Music Bank · Music Core · M Countdown · Show Champion · The Show) · Spotify · Apple Music · iTunes · YouTube · Kworb.net · Wikimedia Commons
+          </p>
+          <p class="footer-disclaimer">
+            Projeto independente e informativo dedicado a fãs de K-Pop. Marcas registradas, capas, imagens e dados pertencem às respectivas plataformas, agências e titulares.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 <strong>K-Chart Hub</strong>. Todos os direitos reservados.</div>
+        <div>
+          Desenvolvido por <a href="https://github.com/wilsonsouzadev" target="_blank" rel="noopener">Wilson Souza (@wilsonsouzadev)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar (Clean SVG Icons) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegação Mobile">
+    <button class="mnav-btn active" data-mview="unified">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span class="mnav-lbl">Geral</span>
+    </button>
+    <button class="mnav-btn" data-mview="single">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span class="mnav-lbl">Charts</span>
+    </button>
+    <button class="mnav-btn" data-mview="kworb">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span class="mnav-lbl">Kworb</span>
+    </button>
+    <button class="mnav-btn" data-mview="profile">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="mnav-lbl">Grupos</span>
+    </button>
+    <button class="mnav-btn" data-mview="extras">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="mnav-lbl">Álbuns/TV</span>
+    </button>
+    <button class="mnav-btn" data-mview="watchlist">
+      <svg class="mnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="mnav-lbl">Favoritos</span>
+    </button>
+  </nav>
+
+  <!-- Song X-Ray Modal (Bottom Sheet on Mobile) -->
+  <div id="songModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="sheet-grabber"></div>
+      <button class="modal-close" id="closeModalBtn">✕</button>
+      <div id="songModalContent"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
